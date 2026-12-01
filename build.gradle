@@ -32,6 +32,15 @@ subprojects {
             useJUnitPlatform()
         }
 
+        // 테스트 커버리지 보고서 (build/reports/jacoco)
+        apply plugin: 'jacoco'
+        tasks.named('jacocoTestReport') {
+            dependsOn tasks.named('test')
+            reports {
+                xml.required = true
+            }
+        }
+
         publishing {
             publications {
                 maven(MavenPublication) {
@@ -67,3 +76,4 @@ subprojects {
         }
     }
 }
+
