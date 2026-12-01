@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.0](https://github.com/nineOuting/nineouting-common/compare/v0.12.0...v0.13.0) (2026-12-01)
+
+
+### Features
+
+* FolderDeleted에 workspaceDeleted 칸 추가 ([a5231d9](https://github.com/nineOuting/nineouting-common/commit/a5231d9457c4538c62c953e34fed20314c7ac6fc))
+* FolderDeleted에 workspaceDeleted 칸 추가 ([f15f5a4](https://github.com/nineOuting/nineouting-common/commit/f15f5a4b4ad9d0b256e2ab11f4a0f093c6068f3f)), closes [#65](https://github.com/nineOuting/nineouting-common/issues/65)
+
 ## [0.12.0](https://github.com/nineOuting/nineouting-common/compare/v0.11.0...v0.12.0) (2026-11-18)
 
 
