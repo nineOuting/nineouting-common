@@ -5,13 +5,13 @@ plugins {
 
 dependencyManagement {
     imports {
-        mavenBom 'org.springframework.boot:spring-boot-dependencies:4.1.0'
+        mavenBom 'org.springframework.boot:spring-boot-dependencies:4.2.0'
     }
 }
 
 dependencies {
     // Swagger UI(/swagger-ui.html)와 OpenAPI 문서(/v3/api-docs). 3.1.x가 Spring Boot 4.1 기준이다
-    api 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
+    api 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 
     // @CurrentUser 파라미터를 문서에서 숨기려고 쓴다 (security-common을 쓰는 서비스만)
     compileOnly project(':security-common')

@@ -6,7 +6,7 @@ plugins {
 // 실제 라이브러리 버전은 이 모듈을 쓰는 서비스가 정한다. 여기서는 BOM으로 맞추기만 한다.
 dependencyManagement {
     imports {
-        mavenBom 'org.springframework.boot:spring-boot-dependencies:4.1.0'
+        mavenBom 'org.springframework.boot:spring-boot-dependencies:4.2.0'
     }
 }
 
