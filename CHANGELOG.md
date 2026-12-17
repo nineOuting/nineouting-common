@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.0](https://github.com/nineOuting/nineouting-common/compare/v0.13.0...v0.14.0) (2026-12-17)
+
+
+### Features
+
+* web-common에 요청 로그 추가 (문제 있는 요청만 INFO 이상) ([e892fad](https://github.com/nineOuting/nineouting-common/commit/e892fadc7aa787ac73964ea751282f9ad9562e74))
+* web-common에 요청 로그 추가 (문제 있는 요청만 INFO 이상) ([4c71db1](https://github.com/nineOuting/nineouting-common/commit/4c71db1fbdd2f54983d622a02384b46aea0eec30)), closes [#71](https://github.com/nineOuting/nineouting-common/issues/71)
+
 ## [0.13.0](https://github.com/nineOuting/nineouting-common/compare/v0.12.0...v0.13.0) (2026-12-01)
 
 
