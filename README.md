@@ -59,6 +59,7 @@ dependencies {
 | 그 밖의 정상 요청 | DEBUG (기본 설정에서는 남지 않음) |
 
 - `method`, `route`(`/api/meetings/{meetingId}` 같은 패턴), `status`, `durationMs`를 남긴다. traceId는 MDC로 함께 나간다
+- 보안 필터에서 바로 거절된 요청처럼 경로 패턴을 모르면(`route=unmatched`) 실제 경로를 `path`로 남긴다. 토큰, 티켓이 들어 있을 수 있는 16자 이상 경로 조각은 `***`로 가린다 (v0.15.0)
 - actuator 요청과 SSE처럼 비동기로 오래 열려 있는 요청은 남기지 않는다
 - 정상 요청까지 보려면 `logging.level.http.access: DEBUG`
 

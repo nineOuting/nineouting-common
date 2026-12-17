@@ -11,6 +11,7 @@ import ch.qos.logback.core.read.ListAppender;
 import com.nineouting.backend.common.web.error.BusinessException;
 import com.nineouting.backend.common.web.error.CommonErrorCode;
 import com.nineouting.backend.common.web.error.GlobalExceptionHandler;
+import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -88,6 +89,40 @@ class RequestLogFilterTest {
             assertThat(event.getLevel()).isEqualTo(Level.WARN);
             assertThat(event.getFormattedMessage()).isEqualTo("느린 요청");
         });
+    }
+
+    @Test
+    void 경로_패턴이_있으면_path는_남기지_않는다() throws Exception {
+        mvc(Duration.ofSeconds(1)).perform(get("/items/7"));
+
+        assertThat(keyValues(appender.list.getFirst())).noneMatch(pair -> pair.startsWith("path="));
+    }
+
+    @Test
+    void 경로_패턴을_모르면_실제_경로를_남기고_긴_조각은_가린다() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new TestController())
+                .addFilters(new RequestLogFilter(Duration.ofSeconds(1)), (request, response, chain) ->
+                        ((HttpServletResponse) response).sendError(401))
+                .build();
+
+        mvc.perform(get("/api/invites/AbCdEf0123456789xyz/join?ref=mail"));
+
+        assertThat(appender.list).singleElement().satisfies(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.INFO);
+            assertThat(keyValues(event)).contains("route=unmatched", "path=/api/invites/***/join", "status=401");
+        });
+    }
+
+    @Test
+    void 짧은_경로_조각은_그대로_남긴다() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new TestController())
+                .addFilters(new RequestLogFilter(Duration.ofSeconds(1)), (request, response, chain) ->
+                        ((HttpServletResponse) response).sendError(401))
+                .build();
+
+        mvc.perform(get("/api/meetings/12/minutes"));
+
+        assertThat(keyValues(appender.list.getFirst())).contains("path=/api/meetings/12/minutes");
     }
 
     @Test
