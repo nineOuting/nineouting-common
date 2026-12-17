@@ -10,7 +10,7 @@ nineouting 백엔드 서비스들이 함께 쓰는 공통 모듈.
 
 | 모듈 | 내용 | 상태 |
 |------|------|------|
-| `web-common` | 공통 응답 `{ success, data, message }`, 공통 예외·에러 코드, 전역 예외 처리 | 준비 중 (v0.1.0) |
+| `web-common` | 공통 응답 `{ success, data, message }`, 공통 예외·에러 코드, 전역 예외 처리, 요청 로그 (문제 있는 요청만) | 준비 중 (v0.1.0), 요청 로그 v0.14.0 |
 | `security-common` | JWT 검증 (공개키 JWKS 방식). 발급자 `user-service`는 쓰지 않는다 | 준비 중 (v0.1.0) |
 | `observability` | JSON 로그 형식, trace ID 로그 출력, 분산 추적 설정 | 준비 중 (v0.1.0) |
 | `event-contract` | 이벤트 봉투(`EventEnvelope`)와 이벤트별 내용. 런타임 의존성 없음 | v0.2.0 |
@@ -47,6 +47,28 @@ dependencies {
   ```
 - CI: 조직 시크릿 `GPR_TOKEN`(read:packages 토큰)을 Gradle 단계 환경 변수로 넣는다.
 - 항상 정확한 버전으로 의존한다. `SNAPSHOT`은 쓰지 않는다.
+
+### web-common 요청 로그
+
+요청 한 건이 끝날 때 `http.access` 로거로 한 줄을 남긴다. 문제를 찾을 때 볼 요청만 기본 레벨(INFO)에 남는다.
+
+| 요청 | 레벨 |
+|------|------|
+| 5xx, 처리 중 예외, 느린 요청(기본 1초 이상) | WARN |
+| 4xx | INFO |
+| 그 밖의 정상 요청 | DEBUG (기본 설정에서는 남지 않음) |
+
+- `method`, `route`(`/api/meetings/{meetingId}` 같은 패턴), `status`, `durationMs`를 남긴다. traceId는 MDC로 함께 나간다
+- actuator 요청과 SSE처럼 비동기로 오래 열려 있는 요청은 남기지 않는다
+- 정상 요청까지 보려면 `logging.level.http.access: DEBUG`
+
+```yaml
+nineouting:
+  web:
+    request-log:
+      enabled: true          # 기본 켬
+      slow-threshold: 1s     # 기본 1초
+```
 
 ### security-common
 
