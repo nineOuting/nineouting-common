@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.0](https://github.com/nineOuting/nineouting-common/compare/v0.14.0...v0.15.0) (2026-12-17)
+
+
+### Features
+
+* 경로 패턴을 모르는 요청 로그에 실제 경로 남기기 ([feaae32](https://github.com/nineOuting/nineouting-common/commit/feaae3211dfc1723358b466500c2e219b369ccfb))
+* 경로 패턴을 모르는 요청 로그에 실제 경로 남기기 ([8060f4d](https://github.com/nineOuting/nineouting-common/commit/8060f4df08262554420d8317fbb8059960c7b38b)), closes [#75](https://github.com/nineOuting/nineouting-common/issues/75)
+
 ## [0.14.0](https://github.com/nineOuting/nineouting-common/compare/v0.13.0...v0.14.0) (2026-12-17)
 
 
