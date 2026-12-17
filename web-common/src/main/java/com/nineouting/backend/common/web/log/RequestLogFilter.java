@@ -20,12 +20,15 @@ import org.springframework.web.servlet.HandlerMapping;
  *   <li>그 밖의 정상 요청: DEBUG (기본 설정에서는 남지 않는다)</li>
  * </ul>
  * actuator 요청과 SSE처럼 비동기로 오래 열려 있는 요청은 남기지 않는다.
+ * 보안 필터에서 바로 거절된 요청처럼 경로 패턴을 모르면 실제 경로를 path로 남긴다.
+ * 이때 토큰이나 티켓이 들어 있을 수 있는 긴 경로 조각({@value #MASK_MIN_LENGTH}자 이상)은 가린다.
  * traceId는 MDC에 있어 JSON 로그에 함께 나가므로, 추적(Tempo)과 이어서 볼 수 있다.
  */
 public class RequestLogFilter extends OncePerRequestFilter {
 
     static final String LOGGER_NAME = "http.access";
     private static final Logger LOG = LoggerFactory.getLogger(LOGGER_NAME);
+    static final int MASK_MIN_LENGTH = 16;
 
     private final long slowThresholdNanos;
 
@@ -75,11 +78,26 @@ public class RequestLogFilter extends OncePerRequestFilter {
             return;
         }
         Object pattern = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
-        LOG.atLevel(level)
+        var event = LOG.atLevel(level)
                 .addKeyValue("method", request.getMethod())
-                .addKeyValue("route", pattern == null ? "unmatched" : pattern.toString())
-                .addKeyValue("status", status)
+                .addKeyValue("route", pattern == null ? "unmatched" : pattern.toString());
+        if (pattern == null) {
+            event = event.addKeyValue("path", maskedPath(request));
+        }
+        event.addKeyValue("status", status)
                 .addKeyValue("durationMs", Math.round(elapsedNanos / 100_000.0) / 10.0)
                 .log(message);
+    }
+
+    /** 쿼리 문자열 없는 실제 경로. 토큰, 티켓처럼 긴 조각은 *** 로 가린다 */
+    static String maskedPath(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String[] segments = path.split("/", -1);
+        for (int i = 0; i < segments.length; i++) {
+            if (segments[i].length() >= MASK_MIN_LENGTH) {
+                segments[i] = "***";
+            }
+        }
+        return String.join("/", segments);
     }
 }
